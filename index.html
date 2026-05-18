@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cómputo en la Nube — Portafolio Semestral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&family=Fira+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060b18; --bg2: #0c1428;
+    --surface: rgba(255,255,255,0.04); --surface-hover: rgba(255,255,255,0.07);
+    --border: rgba(255,255,255,0.08); --border-glow: rgba(0,200,255,0.25);
+    --cyan: #00c8ff; --teal: #00e5c3; --blue: #3b82f6; --indigo: #6366f1;
+    --text: #e2eaf5; --muted: #7a90b0; --gold: #fbbf24;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Exo 2', sans-serif; font-weight: 300; min-height: 100vh; overflow-x: hidden; }
+  #starfield { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(0,200,255,0.022) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0,200,255,0.022) 1px, transparent 1px);
+    background-size: 60px 60px; z-index: 0; pointer-events: none;
+  }
+  .wrapper { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── NAV ── */
+  nav { position: sticky; top: 0; z-index: 100; background: rgba(6,11,24,0.9); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+  .nav-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 52px; }
+  .nav-brand { font-family: 'Orbitron', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.22em; color: var(--cyan); }
+  .nav-links { display: flex; gap: 3px; }
+  .nav-links a { font-size: 0.7rem; color: var(--muted); text-decoration: none; padding: 5px 11px; border-radius: 6px; transition: color 0.2s, background 0.2s; letter-spacing: 0.04em; }
+  .nav-links a:hover { color: var(--text); background: var(--surface); }
+  .nav-count { font-family: 'Fira Mono', monospace; font-size: 0.6rem; color: var(--muted); border: 1px solid var(--border); padding: 2px 8px; border-radius: 4px; }
+
+  /* ── HERO ── */
+  .hero { position: relative; padding: 88px 0 58px; text-align: center; }
+  .hero-glow { position: absolute; top: -60px; left: 50%; transform: translateX(-50%); width: 800px; height: 420px; background: radial-gradient(ellipse at center, rgba(0,200,255,0.10) 0%, transparent 65%); pointer-events: none; }
+  .badge { display: inline-flex; align-items: center; gap: 8px; font-family: 'Fira Mono', monospace; font-size: 0.68rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--cyan); border: 1px solid rgba(0,200,255,0.3); background: rgba(0,200,255,0.06); padding: 6px 16px; border-radius: 999px; margin-bottom: 26px; animation: fadeDown 0.8s ease both; }
+  .badge::before { content: '◈'; }
+  .hero h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(2.1rem, 5.5vw, 3.8rem); font-weight: 900; letter-spacing: -0.02em; line-height: 1.08; background: linear-gradient(135deg, #ffffff 0%, var(--cyan) 50%, var(--teal) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: fadeDown 0.9s 0.1s ease both; }
+  .hero-sub { font-size: 0.95rem; color: var(--muted); margin-top: 14px; letter-spacing: 0.04em; animation: fadeDown 0.9s 0.2s ease both; }
+  .hero-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 30px; animation: fadeDown 0.9s 0.3s ease both; }
+  .meta-chip { display: flex; align-items: center; gap: 7px; font-size: 0.76rem; color: var(--muted); border: 1px solid var(--border); background: var(--surface); padding: 6px 14px; border-radius: 7px; }
+  .meta-chip span { color: var(--text); font-weight: 600; }
+  .scroll-hint { margin-top: 50px; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase; animation: fadeDown 1s 0.45s ease both; }
+  .scroll-hint::after { content: ''; display: block; width: 1px; height: 34px; background: linear-gradient(var(--cyan), transparent); animation: scrollLine 1.9s ease-in-out infinite; }
+
+  /* ── STATS ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin-bottom: 64px; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 14px; text-align: center; transition: border-color 0.25s, transform 0.25s; animation: fadeUp 0.6s ease both; }
+  .stat-card:hover { border-color: var(--border-glow); transform: translateY(-3px); }
+  .stat-number { font-family: 'Orbitron', sans-serif; font-size: 1.85rem; font-weight: 900; background: linear-gradient(135deg, var(--cyan), var(--teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; }
+  .stat-label { font-size: 0.66rem; color: var(--muted); letter-spacing: 0.09em; text-transform: uppercase; margin-top: 7px; }
+
+  /* ── SECTION HEADER ── */
+  section { padding: 56px 0; }
+  .section-label { display: flex; align-items: center; gap: 14px; margin-bottom: 32px; }
+  .section-label h2 { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text); white-space: nowrap; }
+  .section-label::before { content: ''; display: block; width: 3px; height: 20px; border-radius: 2px; background: linear-gradient(var(--cyan), var(--teal)); flex-shrink: 0; }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(var(--border), transparent); }
+
+  /* ── UNIT GROUP HEADER ── */
+  .unit-header { display: flex; align-items: center; gap: 12px; margin: 32px 0 16px 60px; opacity: 0.9; }
+  .unit-header span { font-family: 'Fira Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .unit-header::before { content: ''; width: 6px; height: 6px; border-radius: 50%; border: 2px solid var(--muted); flex-shrink: 0; }
+  .unit-header::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* ── TIMELINE ── */
+  .timeline { display: flex; flex-direction: column; position: relative; }
+  .timeline::before { content: ''; position: absolute; left: 30px; top: 0; bottom: 0; width: 1px; background: linear-gradient(transparent 2%, rgba(0,200,255,0.2) 15%, rgba(0,200,255,0.2) 85%, transparent 98%); }
+
+  .tl-item { display: grid; grid-template-columns: 60px 1fr; gap: 0 22px; padding-bottom: 20px; opacity: 0; animation: fadeUp 0.55s ease forwards; }
+  /* stagger delays for 25 items */
+  .tl-item:nth-child(1){animation-delay:.03s}.tl-item:nth-child(2){animation-delay:.06s}.tl-item:nth-child(3){animation-delay:.09s}.tl-item:nth-child(4){animation-delay:.12s}.tl-item:nth-child(5){animation-delay:.15s}.tl-item:nth-child(6){animation-delay:.18s}.tl-item:nth-child(7){animation-delay:.21s}.tl-item:nth-child(8){animation-delay:.24s}.tl-item:nth-child(9){animation-delay:.27s}.tl-item:nth-child(10){animation-delay:.30s}.tl-item:nth-child(11){animation-delay:.33s}.tl-item:nth-child(12){animation-delay:.36s}.tl-item:nth-child(13){animation-delay:.39s}.tl-item:nth-child(14){animation-delay:.42s}.tl-item:nth-child(15){animation-delay:.45s}.tl-item:nth-child(16){animation-delay:.48s}.tl-item:nth-child(17){animation-delay:.51s}.tl-item:nth-child(18){animation-delay:.54s}.tl-item:nth-child(19){animation-delay:.57s}.tl-item:nth-child(20){animation-delay:.60s}.tl-item:nth-child(21){animation-delay:.63s}.tl-item:nth-child(22){animation-delay:.66s}.tl-item:nth-child(23){animation-delay:.69s}.tl-item:nth-child(24){animation-delay:.72s}.tl-item:nth-child(25){animation-delay:.75s}
+
+  .tl-dot { display: flex; flex-direction: column; align-items: center; position: relative; }
+  .tl-icon { width: 46px; height: 46px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; border: 1px solid; flex-shrink: 0; position: relative; z-index: 1; transition: transform 0.22s, box-shadow 0.22s; }
+  .tl-card { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 16px 20px; transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s; overflow: hidden; }
+  .tl-card:hover { border-color: var(--border-glow); transform: translateX(5px); box-shadow: 0 6px 32px rgba(0,200,255,0.08); }
+  .tl-item:hover .tl-icon { transform: scale(1.1) rotate(-4deg); box-shadow: 0 4px 16px rgba(0,0,0,0.3); }
+
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+  .card-number { font-family: 'Fira Mono', monospace; font-size: 0.59rem; color: var(--muted); letter-spacing: 0.07em; text-transform: uppercase; line-height: 1.4; }
+  .card-date { font-family: 'Fira Mono', monospace; font-size: 0.59rem; color: var(--muted); background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 3px 9px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; }
+  .card-title { font-family: 'Orbitron', sans-serif; font-size: 0.82rem; font-weight: 700; line-height: 1.35; margin-bottom: 7px; color: #fff; }
+  .card-desc { font-size: 0.79rem; line-height: 1.65; color: var(--muted); }
+  .card-desc code { font-family: 'Fira Mono', monospace; font-size: 0.8em; }
+
+  .card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .tag { font-size: 0.6rem; font-family: 'Fira Mono', monospace; letter-spacing: 0.05em; padding: 3px 8px; border-radius: 4px; border: 1px solid; }
+
+  .card-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .evidence-label { font-size: 0.64rem; color: var(--muted); font-family: 'Fira Mono', monospace; }
+  .evidence-link { display: inline-flex; align-items: center; gap: 6px; font-size: 0.68rem; font-family: 'Fira Mono', monospace; letter-spacing: 0.04em; color: var(--cyan); text-decoration: none; border: 1px solid rgba(0,200,255,0.28); background: rgba(0,200,255,0.05); padding: 4px 13px; border-radius: 5px; transition: background 0.2s, border-color 0.2s, transform 0.17s; }
+  .evidence-link:hover { background: rgba(0,200,255,0.13); border-color: rgba(0,200,255,0.6); transform: translateY(-1px); }
+  .evidence-link::before { content: '↗'; }
+
+  /* ── NOTE BANNER ── */
+  .note-banner { display: flex; align-items: flex-start; gap: 12px; background: rgba(251,191,36,0.05); border: 1px solid rgba(251,191,36,0.2); border-radius: 9px; padding: 13px 16px; margin-bottom: 28px; font-size: 0.76rem; color: var(--muted); line-height: 1.6; }
+  .note-banner strong { color: var(--gold); }
+
+  /* ── COLOR PALETTE ── */
+  /* Theoretical / Fundamentos → rose-pink */
+  .c-theory { background: rgba(244,114,182,0.11); border-color: rgba(244,114,182,0.28); color: #f9a8d4; }
+  .icon-theory { background: rgba(244,114,182,0.14); border-color: rgba(244,114,182,0.28); }
+  /* Google Cloud → green */
+  .c-gcp { background: rgba(52,168,83,0.11); border-color: rgba(52,168,83,0.28); color: #4ade80; }
+  .icon-gcp { background: rgba(52,168,83,0.14); border-color: rgba(52,168,83,0.28); }
+  /* GitHub → violet */
+  .c-github { background: rgba(139,92,246,0.11); border-color: rgba(139,92,246,0.28); color: #a78bfa; }
+  .icon-github { background: rgba(139,92,246,0.14); border-color: rgba(139,92,246,0.28); }
+  /* AWS → orange */
+  .c-aws { background: rgba(251,146,60,0.11); border-color: rgba(251,146,60,0.28); color: #fb923c; }
+  .icon-aws { background: rgba(251,146,60,0.14); border-color: rgba(251,146,60,0.28); }
+  /* Azure → blue */
+  .c-azure { background: rgba(59,130,246,0.11); border-color: rgba(59,130,246,0.28); color: #60a5fa; }
+  .icon-azure { background: rgba(59,130,246,0.14); border-color: rgba(59,130,246,0.28); }
+  /* DevOps / Microservicios → emerald */
+  .c-devops { background: rgba(16,185,129,0.11); border-color: rgba(16,185,129,0.28); color: #34d399; }
+  .icon-devops { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.28); }
+  /* Security → red */
+  .c-sec { background: rgba(239,68,68,0.11); border-color: rgba(239,68,68,0.28); color: #f87171; }
+  .icon-sec { background: rgba(239,68,68,0.14); border-color: rgba(239,68,68,0.28); }
+  /* Docker / Containers → sky blue */
+  .c-docker { background: rgba(14,165,233,0.11); border-color: rgba(14,165,233,0.28); color: #38bdf8; }
+  .icon-docker { background: rgba(14,165,233,0.14); border-color: rgba(14,165,233,0.28); }
+  /* LAMP → amber */
+  .c-lamp { background: rgba(234,179,8,0.11); border-color: rgba(234,179,8,0.28); color: #fbbf24; }
+  .icon-lamp { background: rgba(234,179,8,0.14); border-color: rgba(234,179,8,0.28); }
+  /* CRUD / Deployment → cyan */
+  .c-crud { background: rgba(0,200,255,0.11); border-color: rgba(0,200,255,0.28); color: #00c8ff; }
+  .icon-crud { background: rgba(0,200,255,0.14); border-color: rgba(0,200,255,0.28); }
+
+  /* ── SKILLS ── */
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .skill-block { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; transition: border-color 0.25s, transform 0.22s; animation: fadeUp 0.6s ease both; }
+  .skill-block:hover { border-color: var(--border-glow); transform: translateY(-2px); }
+  .skill-block h3 { font-family: 'Orbitron', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; margin-bottom: 16px; }
+  .skill-bar-row { margin-bottom: 11px; }
+  .skill-bar-label { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--text); margin-bottom: 5px; }
+  .skill-bar-label span { color: var(--muted); font-family: 'Fira Mono', monospace; font-size: 0.7rem; }
+  .bar { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 2px; transform-origin: left; animation: growBar 1.3s cubic-bezier(0.4,0,0.2,1) both; }
+  .bar-cyan  { background: linear-gradient(90deg, var(--cyan), var(--teal)); }
+  .bar-rose  { background: linear-gradient(90deg, #f472b6, #fb7185); }
+  .bar-red   { background: linear-gradient(90deg, #f87171, #fb923c); }
+  .bar-amber { background: linear-gradient(90deg, #fbbf24, #34d399); }
+  .bar-violet{ background: linear-gradient(90deg, #a78bfa, #818cf8); }
+  .bar-sky   { background: linear-gradient(90deg, #38bdf8, #6366f1); }
+
+  /* ── REFLECTION ── */
+  .reflection-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .reflection-card { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--cyan); border-radius: 0 12px 12px 0; padding: 20px 22px; animation: fadeUp 0.6s ease both; transition: background 0.22s, transform 0.22s; }
+  .reflection-card:hover { background: var(--surface-hover); transform: translateX(3px); }
+  .reflection-card h3 { font-family: 'Orbitron', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; }
+  .reflection-card p { font-size: 0.83rem; line-height: 1.75; color: var(--muted); }
+  .reflection-card p strong { color: var(--text); font-weight: 600; }
+  .reflection-card p code { font-family: 'Fira Mono', monospace; font-size: 0.82em; color: var(--text); }
+
+  /* ── FOOTER ── */
+  footer { border-top: 1px solid var(--border); padding: 38px 0; text-align: center; margin-top: 20px; }
+  .footer-inner { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .footer-logo { font-family: 'Orbitron', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.22em; background: linear-gradient(90deg, var(--cyan), var(--teal)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .footer-text { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.04em; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(20px)}  to{opacity:1;transform:translateY(0)} }
+  @keyframes scrollLine { 0%,100%{opacity:0.3} 50%{opacity:1} }
+  @keyframes growBar  { from{transform:scaleX(0)} to{transform:scaleX(1)} }
+
+  @media(max-width:700px) {
+    .nav-links{display:none}
+    .timeline::before{display:none}
+    .tl-item{grid-template-columns:1fr}
+    .tl-dot{flex-direction:row;gap:12px;margin-bottom:10px}
+    .reflection-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">CN · 2026</div>
+    <div class="nav-links">
+      <a href="#practicas">Prácticas</a>
+      <a href="#habilidades">Habilidades</a>
+      <a href="#reflexion">Reflexión</a>
+      <span class="nav-count">25 actividades</span>
+    </div>
+  </div>
+</nav>
+
+<div class="wrapper">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="badge">Portafolio de Evidencias · Semestre Ene–May 2026</div>
+  <h1>Cómputo<br>en la Nube</h1>
+  <p class="hero-sub">Ingeniería en Sistemas Computacionales · Instituto Tecnológico de Saltillo</p>
+  <div class="hero-meta">
+    <div class="meta-chip">👩‍💻 <span>Miranda Estefanía Estrada Neyra</span></div>
+    <div class="meta-chip">👨‍🏫 <span>ING. Miguel Salazar del Bosque</span></div>
+    <div class="meta-chip">📅 <span>Enero – Mayo 2026</span></div>
+  </div>
+  <div class="scroll-hint">Ver prácticas</div>
+</section>
+<section id="intro">
+  <div class="section-label"><h2>Introducción y Objetivos</h2></div>
+  
+  <div style="display: flex; justify-content: center; margin-bottom: 40px;">
+    <div style="border: 1px solid var(--cyan); padding: 20px; border-radius: 15px; background: var(--surface); text-align: center; width: 200px;">
+      <div style="font-family: 'Orbitron'; font-size: 0.8rem; color: var(--cyan);">
+        <img src="its.png" alt="Logo ITS" style="max-width: 120px; height: auto; display: block; margin: 0 auto;">
+        
+      </div>
+      <div style="font-size: 0.6rem; color: var(--muted); margin-top: 5px;">TecNM / Saltillo</div>
+    </div>
+  </div>
+
+  <div class="reflection-grid">
+    <div class="reflection-card" style="border-left-color: var(--indigo)">
+      <h3>Propósito del Portafolio</h3>
+      <p>Este documento digital recopila los trabajos, logros y aprendizajes obtenidos en el curso de <strong>Cómputo en la Nube</strong>.  El enfoque se centra en la transición de arquitecturas locales hacia despliegues administrados en Azure, aplicando metodologías de seguridad y contenedorización</p>
+    </div>
+    
+    <div class="reflection-card" style="border-left-color: var(--teal)">
+      <h3>Objetivos del Curso</h3>
+      <p><strong>General:</strong> Implementar soluciones escalables y seguras en infraestructuras de nube pública<br>
+      <strong>Específicos:</strong> Dominar el stack LAMP en VMs, gestionar contenedores con Docker y mitigar vulnerabilidades críticas en servidores web</p>
+    </div>
+  </div>
+</section>
+<!-- STATS -->
+<div class="stats-grid">
+  <div class="stat-card" style="animation-delay:.04s"><div class="stat-number">25</div><div class="stat-label">Prácticas totales</div></div>
+  <div class="stat-card" style="animation-delay:.08s"><div class="stat-number">5</div><div class="stat-label">Unidades del curso</div></div>
+  <div class="stat-card" style="animation-delay:.12s"><div class="stat-number">9</div><div class="stat-label">Prácticas de seguridad</div></div>
+  <div class="stat-card" style="animation-delay:.16s"><div class="stat-number">3</div><div class="stat-label">Plataformas cloud</div></div>
+  <div class="stat-card" style="animation-delay:.20s"><div class="stat-number">🐳</div><div class="stat-label">Docker instalado</div></div>
+  <div class="stat-card" style="animation-delay:.24s"><div class="stat-number">🚀</div><div class="stat-label">App CRUD pública</div></div>
+</div>
+
+<!-- PRACTICES -->
+<section id="practicas">
+  <div class="section-label"><h2>Prácticas del Semestre</h2></div>
+
+  <div class="timeline">
+
+    <!-- ══ UNIDAD 1: FUNDAMENTOS ══ -->
+    <div class="unit-header"><span>Unidad 1 · Fundamentos de Cómputo en la Nube</span></div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-theory">🛜</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">1.1 · Arquitectura de Red</div><div class="card-date">29 / ENE / 2026</div></div>
+        <div class="card-title">Representar los Componentes de una Red Local</div>
+        <div class="card-desc">Dibujo de una infraestructura capaz de alojar una aplicación web: servidor de BD, servidor web, red interna, firewall Linux y clientes.</div>
+        <div class="card-tags"><span class="tag c-theory">Red local</span><span class="tag c-theory">MySQL</span><span class="tag c-theory">Servidor</span><span class="tag c-theory">Firewall</span><span class="tag c-theory">Infraestructura</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1VTbsGfrC-NbwhmskVdqfT8A1QdaVw_m-/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-theory">👓</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">1.2 · Síntesis CN</div><div class="card-date">04 / FEB / 2026</div></div>
+        <div class="card-title">Síntesis del Concepto de Cómputo en la Nube</div>
+        <div class="card-desc">Redacción en prosa de una cuartilla explicando los puntos clave: escalabilidad, accesibilidad, aislamiento, movilidad, autoservicio bajo demanda y estándares.</div>
+        <div class="card-tags"><span class="tag c-theory">Escalabilidad</span><span class="tag c-theory">Accesibilidad</span><span class="tag c-theory">Aislamiento</span><span class="tag c-theory">Autoservicio</span><span class="tag c-theory">Movilidad</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1uKoEDvEAYRWZtxkizbrVu_-qulLChfky/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-theory">🤔</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">1.3 · Ventajas, Desventajas y Riesgos</div><div class="card-date">05 / FEB / 2026</div></div>
+        <div class="card-title">Ventajas, Desventajas y Riesgos del Cómputo en la Nube</div>
+        <div class="card-desc">Identificación de puntos fuertes y débiles del CN según el área de aplicación, analizando dependencia del proveedor, costos, seguridad, latencia y escalabilidad.</div>
+        <div class="card-tags"><span class="tag c-theory">Dependencia</span><span class="tag c-theory">Costos</span><span class="tag c-theory">Latencia</span><span class="tag c-theory">Seguridad</span><span class="tag c-theory">Escalabilidad</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="ENLACE_PRACTICA_1_3_AQUI" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-theory">✍🏻</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">1.4 · Mapa Mental</div><div class="card-date">09 / FEB / 2026</div></div>
+        <div class="card-title">Mapa Mental de los Elementos del CN</div>
+        <div class="card-desc">Dibujo a mano alzada de los elementos del Cómputo en la Nube: arquitectura de infraestructura, características, modelos de implementación (IaaS, PaaS, SaaS), servicios e industria.</div>
+        <div class="card-tags"><span class="tag c-theory">IaaS</span><span class="tag c-theory">PaaS</span><span class="tag c-theory">SaaS</span><span class="tag c-theory">Modelos</span><span class="tag c-theory">Infraestructura</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/16lAJDDrXlj8mY9r5WFiWXOgE0EbpKP1w/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <!-- ══ UNIDAD 2: PLATAFORMAS CLOUD ══ -->
+    <div class="unit-header"><span>Unidad 2 · Exploración de Plataformas Cloud</span></div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-aws">🔶</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">2.1 · Explorar AWS</div><div class="card-date">10 / FEB / 2026</div></div>
+        <div class="card-title">Explorar la Plataforma Amazon Web Services</div>
+        <div class="card-desc">Estudio de la consola AWS: regiones, zonas de disponibilidad, EC2, S3, EBS, Glacier, VPC, IAM, RDS, DynamoDB y CloudWatch. Identificación de modelos IaaS, PaaS y SaaS en el ecosistema de Amazon.</div>
+        <div class="card-tags"><span class="tag c-aws">EC2</span><span class="tag c-aws">S3</span><span class="tag c-aws">IAM</span><span class="tag c-aws">RDS</span><span class="tag c-aws">VPC</span><span class="tag c-aws">IaaS / PaaS / SaaS</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/12iikhLttnin2ZbRCaN8YmE-JZ8qqm1HS/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-gcp">☁️</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">2.2 · Explorar Google Cloud</div><div class="card-date">17 / FEB / 2026</div></div>
+        <div class="card-title">Explorar Servicios de Google Cloud Platform</div>
+        <div class="card-desc">Catálogo de GCP: Compute Engine, Cloud Storage, BigQuery, Vertex AI y VPC. Casos de uso reales (Spotify, Pokémon GO, Suez) y perfiles profesionales Cloud Engineer, Data Engineer, DevOps y ML Engineer.</div>
+        <div class="card-tags"><span class="tag c-gcp">BigQuery</span><span class="tag c-gcp">Vertex AI</span><span class="tag c-gcp">Compute Engine</span><span class="tag c-gcp">Kubernetes</span><span class="tag c-gcp">IaaS / PaaS</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1jtKPWfbOapF-taN85Ni29lNwaNIDX6QR/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-github">🐙</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">2.3 · Explorando GitHub</div><div class="card-date">17 / FEB / 2026</div></div>
+        <div class="card-title">Explorando GitHub — Control de Versiones</div>
+        <div class="card-desc">Creación de repositorios, commits, clonado local y pull requests. Issues, GitHub Pages y GitHub Actions (CI/CD). Diferencias entre repos públicos y privados para trabajo colaborativo.</div>
+        <div class="card-tags"><span class="tag c-github">Git</span><span class="tag c-github">Repositorios</span><span class="tag c-github">CI/CD</span><span class="tag c-github">Pull Requests</span><span class="tag c-github">Open Source</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1BXht-Yq2ALq8ZPqvcGdFxIVKr-_C0wtd/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-azure">🔍</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">2.4 · Explorar MS Azure</div><div class="card-date">15 / MAR / 2026</div></div>
+        <div class="card-title">Explorar Servicios de Microsoft Azure</div>
+        <div class="card-desc">Identificación de los principales servicios de Azure, modelo de funcionamiento, costos y ventajas organizacionales. Comparativa de planes: Azure Enterprise, Students y Free Tier con créditos disponibles.</div>
+        <div class="card-tags"><span class="tag c-azure">Portal Azure</span><span class="tag c-azure">Azure Students</span><span class="tag c-azure">Azure Free</span><span class="tag c-azure">Créditos</span><span class="tag c-azure">Recursos</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/10ptnoHd1Lqk8sXAwjRs2dcftUeBRR1a_/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <!-- ══ UNIDAD 3: MICROSERVICIOS ══ -->
+    <div class="unit-header"><span>Unidad 3 · Microservicios y DevOps</span></div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-devops">🌀</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">3.1 · Sinopsis Microservicios y DevOps</div><div class="card-date">26 / FEB / 2026</div></div>
+        <div class="card-title">Microservicios, APIs y Flujo de DevOps CI/CD</div>
+        <div class="card-desc">Sinopsis de una cuartilla sobre el ecosistema de microservicios (APIs más usadas) y el ciclo de vida DevOps CI/CD apoyado en Docker y Kubernetes, aplicado a una aplicación web moderna.</div>
+        <div class="card-tags"><span class="tag c-devops">Microservicios</span><span class="tag c-devops">APIs</span><span class="tag c-devops">CI/CD</span><span class="tag c-devops">Docker</span><span class="tag c-devops">Kubernetes</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/10MiDs8MEI6rMA5gTn5DBZyS7YZfXUgk0/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <!-- ══ UNIDAD 4: SEGURIDAD ══ -->
+    <div class="unit-header"><span>Unidad 4 · Seguridad Informática en la Nube</span></div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-sec">🔒</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">4.1 · Escalada de Privilegios</div><div class="card-date">05 / MAR / 2026</div></div>
+        <div class="card-title">Seguridad Informática — Escalada de Privilegios Linux</div>
+        <div class="card-desc">Vulnerabilidad en <code style="color:#f87171">/etc/sudoers</code>: se creó <code style="color:#f87171">usuario_test</code> con permiso de ejecutar <code style="color:#f87171">nano</code> como root sin contraseña, accediendo y editando <code style="color:#f87171">/etc/passwd</code>. Se corrigió la brecha aplicando el principio de menor privilegio.</div>
+        <div class="card-tags"><span class="tag c-sec">sudoers</span><span class="tag c-sec">Escalada privilegios</span><span class="tag c-sec">Linux</span><span class="tag c-sec">Debian</span><span class="tag c-sec">Menor privilegio</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1jW8MPumuuJAiY2EDmGZIYvq0-Yvz5z5Z/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-sec">📶</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">4.5 · Google Dorks</div><div class="card-date">09 / MAR / 2026</div></div>
+        <div class="card-title">Comandos Dorks de Google para Hacking Ético</div>
+        <div class="card-desc">Exploración de operadores avanzados de búsqueda de Google para identificar vulnerabilidades en sitios web: configuraciones expuestas de SO, dispositivos, credenciales y recursos de red accesibles públicamente.</div>
+        <div class="card-tags"><span class="tag c-sec">Google Dorks</span><span class="tag c-sec">OSINT</span><span class="tag c-sec">Hacking ético</span><span class="tag c-sec">Vulnerabilidades</span><span class="tag c-sec">Reconocimiento</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1Y1uNwiEyWYBdCune8nJ7X886BCR8YGwc/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-sec">🔐</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">4.6 · Conceptos Ciberseguridad CN</div><div class="card-date">11 / MAR / 2026</div></div>
+        <div class="card-title">Lluvia de Conceptos de Ciberseguridad en la Nube</div>
+        <div class="card-desc">Mapa conceptual escrito a mano de los aspectos clave de la ciberseguridad aplicada al cómputo en la nube: CIA (Confidencialidad, Integridad, Disponibilidad), vectores de ataque, protocolos y controles.</div>
+        <div class="card-tags"><span class="tag c-sec">CIA</span><span class="tag c-sec">Cifrado</span><span class="tag c-sec">Vectores</span><span class="tag c-sec">Controles</span><span class="tag c-sec">Nube</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1x0mgvEhJUtGBKyQIDgfg9tHjsIeX96j2/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-sec">👁️</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">4.7 · OverTheWire Bandit</div><div class="card-date">11 / MAR / 2026</div></div>
+        <div class="card-title">Encontrar la Contraseña — Juego OverTheWire</div>
+        <div class="card-desc">Reto CTF en Linux: navegar el sistema de archivos de Bandit (Debian) para descubrir el archivo oculto con la contraseña que da acceso al siguiente nivel, aplicando comandos de búsqueda y exploración.</div>
+        <div class="card-tags"><span class="tag c-sec">OverTheWire</span><span class="tag c-sec">CTF</span><span class="tag c-sec">Bandit</span><span class="tag c-sec">Linux</span><span class="tag c-sec">Comandos</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1fbVJdkiBXc0DL6V_PCnMl96txvepsB-9/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-sec">🪪</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">4.2 · Inyección SQL</div><div class="card-date">19 / MAR / 2026</div></div>
+        <div class="card-title">Demostrar la Inyección SQL y sus Mitigaciones</div>
+        <div class="card-desc">Pruebas de inyección SQL en una aplicación web vulnerable, identificando la vulnerabilidad y aplicando medidas de mitigación: consultas parametrizadas, validación de entrada y principio de menor privilegio en BD.</div>
+        <div class="card-tags"><span class="tag c-sec">SQL Injection</span><span class="tag c-sec">OWASP</span><span class="tag c-sec">Vulnerabilidad</span><span class="tag c-sec">Mitigación</span><span class="tag c-sec">BD</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1kuwJl6eAd0ytG_M6UVJE4REgF_pcMndh/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-sec">🚨</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">4.3 · Hardening Apache 2</div><div class="card-date">20 / MAR / 2026</div></div>
+        <div class="card-title">Hardening de Servidor Web Apache 2</div>
+        <div class="card-desc">Configuración de Apache con medidas de hardening: ocultar información del servidor (versión, SO), deshabilitar módulos no necesarios, restringir métodos HTTP y asegurar la transmisión de datos con cabeceras de seguridad.</div>
+        <div class="card-tags"><span class="tag c-sec">Apache</span><span class="tag c-sec">Hardening</span><span class="tag c-sec">Headers</span><span class="tag c-sec">Superficie de ataque</span><span class="tag c-sec">HTTP</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1YaYnRU6emWUZQK4lLhSEos0yHBdsc36Y/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-sec">⚠️</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">4.8 · Amenazas y Riesgos CN</div><div class="card-date">18 / MAR / 2026</div></div>
+        <div class="card-title">Síntesis de Amenazas y Riesgos en Cómputo en la Nube</div>
+        <div class="card-desc">Síntesis escrita sin bibliografía de los principales vectores de amenaza en CN: pérdida de datos, secuestro de cuentas, APIs inseguras, ataques de denegación de servicio y amenazas internas.</div>
+        <div class="card-tags"><span class="tag c-sec">Amenazas</span><span class="tag c-sec">Riesgos</span><span class="tag c-sec">DoS</span><span class="tag c-sec">APIs inseguras</span><span class="tag c-sec">Nube</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1_5Uicxy0TxABp2bMv_Or_Qi8delkk8mQ/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-sec">☢️</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">4.9 · Políticas de Ciberseguridad</div><div class="card-date">23 / MAR / 2026</div></div>
+        <div class="card-title">Clasificar Políticas de Ciberseguridad en la Nube</div>
+        <div class="card-desc">Lectura y agrupación a mano alzada de políticas de ciberseguridad en tres categorías: humano (concienciación, contraseñas, phishing), dispositivo (actualizaciones, cifrado) y software (parches, auditorías).</div>
+        <div class="card-tags"><span class="tag c-sec">Políticas</span><span class="tag c-sec">Humano</span><span class="tag c-sec">Dispositivo</span><span class="tag c-sec">Software</span><span class="tag c-sec">Clasificación</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1sHcVFy1yHAFVwpFtJsZFK09E5E8_L1zb/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-sec">🚦</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">4.10 · Wireshark</div><div class="card-date">25 / MAR / 2026</div></div>
+        <div class="card-title">Análisis de Tráfico de Red con Wireshark</div>
+        <div class="card-desc">Captura e inspección de paquetes de red con Wireshark: identificación de tráfico HTTP (plano) vs HTTPS (cifrado), DNS, TCP/IP y detección de datos sensibles transmitidos sin cifrado. Relación entre captura de paquetes y prevención de ataques de interceptación.</div>
+        <div class="card-tags"><span class="tag c-sec">Wireshark</span><span class="tag c-sec">Sniffing</span><span class="tag c-sec">HTTP vs HTTPS</span><span class="tag c-sec">DNS</span><span class="tag c-sec">TCP/IP</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1R2TrBAEmNgOO9UsM7XKXE_Vu6KhNet_z/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <!-- ══ UNIDAD 5: CONTENEDORES Y DESPLIEGUE ══ -->
+    <div class="unit-header"><span>Unidad 5 · Contenedores, VMs y Despliegue en la Nube</span></div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-docker">⚖️</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">5.2 · Diseño de Arquitectura Cloud</div><div class="card-date">16 / ABR / 2026</div></div>
+        <div class="card-title">Análisis y Diseño de Arquitectura en la Nube (Caso Real)</div>
+        <div class="card-desc">Diseño de arquitectura cloud para una problemática real: selección y justificación de servicios en AWS, GCP y Azure, comparativa técnica y económica de presupuestos para decidir el proveedor óptimo.</div>
+        <div class="card-tags"><span class="tag c-docker">AWS</span><span class="tag c-docker">GCP</span><span class="tag c-docker">Azure</span><span class="tag c-docker">Arquitectura</span><span class="tag c-docker">Presupuestos</span></div>
+        <div class="card-footer"><span class="evidence-label">📝 DOCX · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1TaHEQ2s1AOume_I_0dr9UOrT-OvBfHH7/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-docker">📦</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">5.3 · Introducción a la Contenedorización</div><div class="card-date">21 / ABR / 2026</div></div>
+        <div class="card-title">Curso: Conceptos de Contenedorización y Virtualización</div>
+        <div class="card-desc">Fundamentos de contenedorización: diferencia imagen vs. contenedor (análogo a clase vs. objeto en POO), Namespaces y cgroups del Kernel, Union File System en capas. Comparativa de VMs vs contenedores en eficiencia de recursos.</div>
+        <div class="card-tags"><span class="tag c-docker">Contenedorización</span><span class="tag c-docker">Namespaces</span><span class="tag c-docker">cgroups</span><span class="tag c-docker">Union FS</span><span class="tag c-docker">VM vs Container</span></div>
+        <div class="card-footer"><span class="evidence-label">📝 DOCX · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1VmlGnpK5qk647gixM6JwVopPtk0LlT6t/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-docker">🐳</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">5.4 · Instalación de Docker</div><div class="card-date">22 / ABR / 2026</div></div>
+        <div class="card-title">Instalación y Exploración de Docker Desktop</div>
+        <div class="card-desc">Instalación de Docker Desktop en macOS Apple Silicon (M3). Prueba <code style="color:#38bdf8">docker run hello-world</code>, exploración de la interfaz gráfica, contenedores activos e imágenes. Investigación sobre Kernel compartido y por qué las imágenes se descargan en capas.</div>
+        <div class="card-tags"><span class="tag c-docker">Docker Desktop</span><span class="tag c-docker">macOS M3</span><span class="tag c-docker">Contenedores</span><span class="tag c-docker">Imágenes</span><span class="tag c-docker">Hello World</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/12YZVez31yv5MyuCc37u8d7h7eUXBE64Q/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-azure">🔷</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">5.7 · Creación de VM en Azure</div><div class="card-date">23 / ABR / 2026</div></div>
+        <div class="card-title">Creación de Máquina Virtual en la Nube (Azure)</div>
+        <div class="card-desc">Provisión de VM Ubuntu Server 24.04 LTS en Azure: grupo de recursos, par de claves SSH (RSA), apertura de puertos 22 y 80. Primera conexión remota exitosa desde terminal nativa de macOS tras resolver bloqueos de zona de disponibilidad.</div>
+        <div class="card-tags"><span class="tag c-azure">Azure</span><span class="tag c-azure">Ubuntu Server</span><span class="tag c-azure">SSH</span><span class="tag c-azure">IaaS</span><span class="tag c-azure">VM</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1Np1VUSXs5cfLFHoROnuCsQqebTHx1VXS/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-lamp">💡</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">5.8 · Entorno LAMP en la Nube</div><div class="card-date">27 / ABR / 2026</div></div>
+        <div class="card-title">Instalación del Entorno LAMP en VM de Azure</div>
+        <div class="card-desc">Stack completo LAMP sobre la VM de Azure: <code style="color:#fbbf24">sudo apt update</code>, instalación de Apache 2, PHP + módulos (<code style="color:#fbbf24">libapache2-mod-php</code>, <code style="color:#fbbf24">php-mysql</code>) y MySQL Server. Verificación con la página de bienvenida de Apache vía IP pública.</div>
+        <div class="card-tags"><span class="tag c-lamp">Apache 2</span><span class="tag c-lamp">MySQL</span><span class="tag c-lamp">PHP</span><span class="tag c-lamp">Linux</span><span class="tag c-lamp">apt</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/18iswbK5PDWeGXgnMm28lP--zs5fC-vbV/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-crud">🚀</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">5.9 · Despliegue CRUD</div><div class="card-date">28 / ABR / 2026</div></div>
+        <div class="card-title">Despliegue de Aplicación CRUD en la Nube</div>
+        <div class="card-desc">Transferencia vía SCP del proyecto MVC (PHP), creación de BD <code style="color:var(--cyan)">cnube</code> y tabla usuarios en MySQL, configuración de permisos y corrección de rutas IP con <code style="color:var(--cyan)">sed</code>. App pública y 100% funcional con operaciones CRUD verificadas en navegador.</div>
+        <div class="card-tags"><span class="tag c-crud">MVC</span><span class="tag c-crud">SCP</span><span class="tag c-crud">MySQL</span><span class="tag c-crud">PHP</span><span class="tag c-crud">Deployment</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1V4qKlOwFmbr53AjzYcLpfEG8IIEu6ZjI/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot"><div class="tl-icon icon-lamp">🛃</div></div>
+      <div class="tl-card">
+        <div class="card-top"><div class="card-number">5.10 · Migración a Servicios Administrados</div><div class="card-date">04 / MAY / 2026</div></div>
+        <div class="card-title">Migración a Azure App Service + MySQL Flexible Server</div>
+        <div class="card-desc">Implementación de la aplicación CRUD PHP en Azure App Service (PaaS) con conexión a Azure Database for MySQL Flexible Server. Migración del modelo IaaS (VM manual) a servicios totalmente administrados por Azure.</div>
+        <div class="card-tags"><span class="tag c-lamp">App Service</span><span class="tag c-lamp">Flexible Server</span><span class="tag c-lamp">MySQL</span><span class="tag c-lamp">PaaS</span><span class="tag c-lamp">Azure</span></div>
+        <div class="card-footer"><span class="evidence-label">📄 PDF · Educatec</span><a class="evidence-link" href="https://drive.google.com/file/d/1xDHFmRZyHWrU-RUqaNsqqqloq5yxECO7/view?usp=sharing" target="_blank">Ver evidencia</a></div>
+      </div>
+    </div>
+
+  </div><!-- /timeline -->
+</section>
+
+<!-- ══ HABILIDADES ══ -->
+<section id="habilidades">
+  <div class="section-label"><h2>Habilidades Adquiridas</h2></div>
+  <div class="skills-grid">
+
+    <div class="skill-block" style="animation-delay:.04s">
+      <h3 style="color:#f9a8d4">🗺️ Fundamentos Teóricos</h3>
+      <div class="skill-bar-row"><div class="skill-bar-label">Conceptos de CN (IaaS/PaaS/SaaS) <span>88%</span></div><div class="bar"><div class="bar-fill bar-rose" style="width:88%;animation-delay:.2s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Modelos de implementación <span>85%</span></div><div class="bar"><div class="bar-fill bar-rose" style="width:85%;animation-delay:.3s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Diseño de arquitectura cloud <span>78%</span></div><div class="bar"><div class="bar-fill bar-rose" style="width:78%;animation-delay:.4s"></div></div></div>
+    </div>
+
+    <div class="skill-block" style="animation-delay:.09s">
+      <h3 style="color:var(--cyan)">☁️ Plataformas Cloud</h3>
+      <div class="skill-bar-row"><div class="skill-bar-label">Microsoft Azure <span>90%</span></div><div class="bar"><div class="bar-fill bar-cyan" style="width:90%;animation-delay:.2s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Google Cloud Platform <span>75%</span></div><div class="bar"><div class="bar-fill bar-cyan" style="width:75%;animation-delay:.3s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Amazon Web Services <span>60%</span></div><div class="bar"><div class="bar-fill bar-cyan" style="width:60%;animation-delay:.4s"></div></div></div>
+    </div>
+
+    <div class="skill-block" style="animation-delay:.14s">
+      <h3 style="color:#f87171">🔒 Ciberseguridad</h3>
+      <div class="skill-bar-row"><div class="skill-bar-label">Gestión de usuarios / sudoers <span>82%</span></div><div class="bar"><div class="bar-fill bar-red" style="width:82%;animation-delay:.2s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">SQL Injection y mitigación <span>78%</span></div><div class="bar"><div class="bar-fill bar-red" style="width:78%;animation-delay:.3s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Wireshark / análisis de tráfico <span>72%</span></div><div class="bar"><div class="bar-fill bar-red" style="width:72%;animation-delay:.35s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Hardening Apache / Google Dorks <span>70%</span></div><div class="bar"><div class="bar-fill bar-red" style="width:70%;animation-delay:.4s"></div></div></div>
+    </div>
+
+    <div class="skill-block" style="animation-delay:.19s">
+      <h3 style="color:#34d399">🌀 DevOps y Microservicios</h3>
+      <div class="skill-bar-row"><div class="skill-bar-label">Git / GitHub (commits, PRs) <span>80%</span></div><div class="bar"><div class="bar-fill bar-amber" style="width:80%;animation-delay:.2s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Conceptos CI/CD <span>72%</span></div><div class="bar"><div class="bar-fill bar-amber" style="width:72%;animation-delay:.3s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Arquitectura de microservicios <span>65%</span></div><div class="bar"><div class="bar-fill bar-amber" style="width:65%;animation-delay:.4s"></div></div></div>
+    </div>
+
+    <div class="skill-block" style="animation-delay:.24s">
+      <h3 style="color:#38bdf8">🐳 Contenedores</h3>
+      <div class="skill-bar-row"><div class="skill-bar-label">Docker Desktop <span>82%</span></div><div class="bar"><div class="bar-fill bar-sky" style="width:82%;animation-delay:.2s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Imágenes, capas y contenedores <span>80%</span></div><div class="bar"><div class="bar-fill bar-sky" style="width:80%;animation-delay:.3s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Kubernetes (conceptual) <span>45%</span></div><div class="bar"><div class="bar-fill bar-sky" style="width:45%;animation-delay:.4s"></div></div></div>
+    </div>
+
+    <div class="skill-block" style="animation-delay:.29s">
+      <h3 style="color:#fbbf24">🛠️ Admin. Servidores Linux</h3>
+      <div class="skill-bar-row"><div class="skill-bar-label">SSH / SCP / comandos Linux <span>88%</span></div><div class="bar"><div class="bar-fill bar-amber" style="width:88%;animation-delay:.2s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">apt · paquetes · permisos <span>84%</span></div><div class="bar"><div class="bar-fill bar-amber" style="width:84%;animation-delay:.3s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Apache · PHP · MySQL <span>82%</span></div><div class="bar"><div class="bar-fill bar-amber" style="width:82%;animation-delay:.4s"></div></div></div>
+    </div>
+
+    <div class="skill-block" style="animation-delay:.34s">
+      <h3 style="color:var(--cyan)">🚀 Despliegue de Aplicaciones</h3>
+      <div class="skill-bar-row"><div class="skill-bar-label">VM pública + LAMP + MVC <span>90%</span></div><div class="bar"><div class="bar-fill bar-cyan" style="width:90%;animation-delay:.2s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Azure App Service (PaaS) <span>78%</span></div><div class="bar"><div class="bar-fill bar-cyan" style="width:78%;animation-delay:.3s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">BD administrada en la nube <span>75%</span></div><div class="bar"><div class="bar-fill bar-cyan" style="width:75%;animation-delay:.4s"></div></div></div>
+    </div>
+
+    <div class="skill-block" style="animation-delay:.39s">
+      <h3 style="color:#a78bfa">🔍 Análisis y Comparativa Cloud</h3>
+      <div class="skill-bar-row"><div class="skill-bar-label">Comparativa AWS / GCP / Azure <span>82%</span></div><div class="bar"><div class="bar-fill bar-violet" style="width:82%;animation-delay:.2s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Modelos de costo (OPEX/CAPEX) <span>78%</span></div><div class="bar"><div class="bar-fill bar-violet" style="width:78%;animation-delay:.3s"></div></div></div>
+      <div class="skill-bar-row"><div class="skill-bar-label">Selección de servicios por caso <span>74%</span></div><div class="bar"><div class="bar-fill bar-violet" style="width:74%;animation-delay:.4s"></div></div></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══ REFLEXIÓN ══ -->
+<section id="reflexion">
+  <div class="section-label"><h2>Reflexión del Semestre</h2></div>
+  <div class="reflection-grid">
+
+    <div class="reflection-card" style="animation-delay:.04s;border-left-color:var(--cyan)">
+      <h3 style="color:var(--cyan)">💡 Aprendizaje más valioso</h3>
+      <p>Entender que el cómputo en la nube <strong>no es una tecnología sino un modelo completo</strong> que conecta redes, servidores, bases de datos, seguridad y despliegue. Cada práctica reveló una capa de complejidad nueva — desde dibujar una red local hasta migrar una app PHP a Azure App Service.</p>
+    </div>
+
+    <div class="reflection-card" style="animation-delay:.07s;border-left-color:#f9a8d4">
+      <h3 style="color:#f9a8d4">🗺️ De la teoría a la práctica</h3>
+      <p>Las primeras cuatro prácticas (mapas mentales, síntesis, ventajas/desventajas) construyeron la base conceptual que hizo que todo lo demás tuviera sentido. <strong>Sin esa base teórica, el LAMP stack hubiera sido solo comandos sin significado.</strong></p>
+    </div>
+
+    <div class="reflection-card" style="animation-delay:.10s;border-left-color:#f87171">
+      <h3 style="color:#f87171">🔒 Seguridad: los errores invisibles</h3>
+      <p>9 prácticas de seguridad enseñaron algo crítico: <strong>una sola línea en <code>/etc/sudoers</code>, una consulta SQL sin sanitizar, o un servidor Apache sin hardening son suficientes para comprometer todo un sistema.</strong> La seguridad está en los detalles, no en los grandes gestos.</p>
+    </div>
+
+    <div class="reflection-card" style="animation-delay:.13s;border-left-color:#34d399">
+      <h3 style="color:#34d399">🌀 DevOps y el "por qué" de Docker</h3>
+      <p>Entender los microservicios conceptualmente antes de instalar Docker hizo que la herramienta tuviera contexto real. Ver que en <strong>segundos corría un "mini sistema" sin calentar la Mac</strong> fue el momento en que el concepto de contenedor dejó de ser abstracto.</p>
+    </div>
+
+    <div class="reflection-card" style="animation-delay:.16s;border-left-color:#f87171">
+      <h3 style="color:#f87171">👁️ OverTheWire y Wireshark</h3>
+      <p>Estas dos prácticas cambiaron la perspectiva: <strong>Bandit demostró cómo un atacante navega un sistema buscando archivos ocultos</strong>, y Wireshark mostró en tiempo real que HTTP transmite contraseñas en texto plano. Ver es creer.</p>
+    </div>
+
+    <div class="reflection-card" style="animation-delay:.19s;border-left-color:var(--indigo)">
+      <h3 style="color:var(--indigo)">🏆 Logro más significativo</h3>
+      <p>Tener una <strong>app CRUD 100% funcional y pública en Azure</strong> fue el momento cumbre. La cadena completa VM → LAMP → MVC → MySQL → navegador funcionando como infraestructura real, arreglando rutas IP con <code>sed</code> desde la terminal, fue la síntesis de todo el semestre.</p>
+    </div>
+
+    <div class="reflection-card" style="animation-delay:.22s;border-left-color:var(--gold)">
+      <h3 style="color:var(--gold)">⭐ Estrategias que funcionaron</h3>
+      <p><strong>Pausar la VM en lugar de eliminarla</strong> ahorró créditos y tiempo. <strong>Usar la terminal nativa de macOS</strong> en lugar de emuladores hizo el flujo más limpio. Y cuando la zona de disponibilidad estaba saturada, investigar y cambiar región fue la diferencia entre avanzar o bloquearse.</p>
+    </div>
+
+    <div class="reflection-card" style="animation-delay:.25s;border-left-color:var(--blue)">
+      <h3 style="color:var(--blue)">🔮 Próximos pasos</h3>
+      <p>Con la base del semestre, los siguientes pasos naturales son: <strong>Docker Compose</strong> para orquestar múltiples contenedores, <strong>GitHub Actions</strong> para CI/CD real, profundizar en <strong>Azure App Service y Google Cloud Run</strong>, y practicar más CTFs en OverTheWire para consolidar ciberseguridad.</p>
+    </div>
+
+  </div>
+</section>
+
+</div><!-- /wrapper -->
+<section id="cierre">
+  <div class="section-label"><h2>Entrega Final</h2></div>
+  
+  <div class="note-banner">
+    <div><strong>📹 Video de Presentación:</strong></div>
+    <div style="margin-left: 10px;">
+      <a href="https://drive.google.com/file/d/1xxFVzSDPYN7MuQqwMx2vgMiZa4fJKpm7/view?usp=sharing" target="_blank" style="color: var(--cyan); text-decoration: none; font-family: 'Fira Mono';">
+        Click aquí para ver el video explicativo
+      </a>
+    </div>
+  </div>
+
+  <div class="reflection-card" style="border-left-color: var(--gold); margin-top: 20px;">
+    <h3>Conclusión</h3>
+    <p>El portafolio de evidencias ha sido una herramienta fundamental en mi proceso de aprendizaje. Me ha permitido no solo archivar código, sino analizar de forma crítica mi evolución desde los fundamentos teóricos hasta el despliegue de aplicaciones CRUD profesionales en Microsoft Azure.</p>
+  </div>
+</section>
+<footer>
+  <div class="wrapper">
+    <div class="footer-inner">
+      <div class="footer-logo">CÓMPUTO EN LA NUBE · ITS</div>
+      <div class="footer-text">Miranda Estefanía Estrada Neyra · Instituto Tecnológico de Saltillo · Ene–May 2026</div>
+      <div class="footer-text" style="margin-top:5px;font-family:'Fira Mono',monospace;font-size:0.6rem;color:#2a3a52">ING. Miguel Salazar del Bosque · Ingeniería en Sistemas Computacionales</div>
+    </div>
+  </div>
+
+</footer>
+
+<script>
+/* STARFIELD */
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+function initStars() {
+  stars = Array.from({ length: 150 }, () => ({
+    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+    r: Math.random() * 1.1 + 0.15, a: Math.random(),
+    da: (Math.random() - 0.5) * 0.003,
+    speed: Math.random() * 0.04 + 0.006,
+  }));
+}
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.a += s.da;
+    if (s.a <= 0 || s.a >= 1) s.da *= -1;
+    s.y += s.speed;
+    if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(180,220,255,${s.a * 0.48})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(draw);
+}
+resize(); initStars(); draw();
+window.addEventListener('resize', () => { resize(); initStars(); });
+</script>
+</body>
+</html>
